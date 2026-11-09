@@ -15,7 +15,7 @@ import com.google.zxing.integration.android.IntentResult;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private String pendingPairingOffer;
+    private volatile String pendingPairingOffer;
     private boolean pageReady;
 
     @Override public void onCreate(Bundle state) {
