@@ -50,12 +50,25 @@ async function connectFromOffer(offerUrl) {
   } catch (error) {
     pendingSession?.close();
     const code = typeof error?.code === 'string' ? error.code : 'connection-failed';
-    if (code === 'bad-code') window.QingyunNative?.clearDeviceToken?.();
+    if (code === 'bad-code' || code === 'bad-token') window.QingyunNative?.clearDeviceToken?.();
     publish({ state: 'error', error: code });
     return false;
   } finally {
     isConnecting = false;
   }
+}
+
+async function request(path, init) {
+  if (!activeSession || activeSession.state !== 'open') throw new Error('tunnel-not-connected');
+  if (typeof path !== 'string' || !path.startsWith('/api/') || path.startsWith('//')) throw new Error('invalid-dsh-api-path');
+  return activeSession.fetch(path, init);
+}
+
+function openWebSocket(path) {
+  if (!activeSession || activeSession.state !== 'open') throw new Error('tunnel-not-connected');
+  const allowed = new Set(['/api/remote.mux', '/api/events.mux', '/api/events.host']);
+  if (!allowed.has(path)) throw new Error('unsupported-dsh-stream-path');
+  return activeSession.openWebSocket(path);
 }
 
 function disconnect() {
@@ -66,6 +79,8 @@ function disconnect() {
 
 window.QingyunDSH = {
   connectFromOffer,
+  request,
+  openWebSocket,
   disconnect,
   getStatus: () => ({ ...status }),
   isConnected: () => activeSession?.state === 'open'
