@@ -36,8 +36,8 @@
 - [x] 校验 scheme、host 和 offer 字段；二维码内容只在内存中暂存，并通过一次性 Bridge 取出。
 - [x] 扫码成功与连接成功分开提示；尚未完成握手时不会显示已连接。
 - [x] 增加 Android Debug APK 的 GitHub Actions 构建流程。
-- [ ] 集成 `@dsh-mobile/e2e-tunnel@0.1.6`，实现 NaCl 握手、Tunnel/Direct 连接与连接状态回调。
-- [ ] 将 Host 签发的 Device Token 通过 Android Keystore 加密持久化。
+- [x] 接入 `@dsh-mobile/e2e-tunnel@0.1.6` 客户端代码，调用其 NaCl 握手、Tunnel/Direct 连接与连接状态回调（待 CI 与真机验证）。
+- [x] 实现 Android Keystore AES-GCM 加密存储 Host 签发的 Device Token（待真机验证）。
 - [ ] 探测 DSH Host API 并接入会话与消息流。
 
 ## 实施顺序
