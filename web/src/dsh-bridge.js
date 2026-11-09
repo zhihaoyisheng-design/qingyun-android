@@ -1,6 +1,7 @@
 import { connect } from '@dsh-mobile/e2e-tunnel';
 
 let activeSession = null;
+let activeSessionWatch = null;
 let status = { state: 'disconnected', hostName: '' };
 let isConnecting = false;
 
@@ -119,6 +120,90 @@ async function cancelSession(sessionId, signal) {
   return callRemote('session/cancel', { request: { sessionId } }, signal);
 }
 
+function assistantTextFromEvent(event) {
+  const message = event?.data?.message;
+  if (!message) return '';
+  if (typeof message.text === 'string') return message.text;
+  if (typeof message.content === 'string') return message.content;
+  if (!Array.isArray(message.content)) return '';
+  return message.content.map(part => {
+    if (typeof part === 'string') return part;
+    if (part?.type === 'text' && typeof part.text === 'string') return part.text;
+    if (typeof part?.text === 'string') return part.text;
+    return '';
+  }).filter(Boolean).join('');
+}
+
+function stopSessionWatch() {
+  const current = activeSessionWatch;
+  activeSessionWatch = null;
+  if (!current) return;
+  try { current.socket.send(JSON.stringify({ type: 'cancel', streamId: current.streamId })); } catch {}
+  try { current.socket.close(1000, 'session watch stopped'); } catch {}
+}
+
+function watchSession(sessionId, onAssistantMessage) {
+  if (!activeSession || activeSession.state !== 'open') return Promise.reject(new Error('tunnel-not-connected'));
+  stopSessionWatch();
+  const socket = activeSession.openWebSocket('/api/remote.mux');
+  const streamId = makeRequestId();
+  let settled = false;
+  let lastSeq = -1;
+  let resolveReady;
+  let rejectReady;
+  const ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
+  const fail = error => {
+    if (!settled) { settled = true; rejectReady(error); }
+    if (activeSessionWatch?.streamId === streamId) publish({ state: 'connected', error: '' });
+  };
+  const publishAssistant = event => {
+    if (event?.type !== 'assistant/message' || typeof event.seq !== 'number' || event.seq <= lastSeq) return;
+    lastSeq = event.seq;
+    const text = assistantTextFromEvent(event);
+    if (text) onAssistantMessage(text, event);
+  };
+  const handleFrame = frame => {
+    if (!frame || typeof frame !== 'object') return;
+    if (frame.type === 'snapshot') {
+      for (const record of frame.records || []) if (record?.type === 'event') publishAssistant(record.event);
+      if (!settled) { settled = true; resolveReady(true); }
+      return;
+    }
+    if (frame.type === 'event') publishAssistant(frame.event);
+  };
+  socket.addEventListener('open', () => {
+    socket.send(JSON.stringify({
+      type: 'open',
+      streamId,
+      endpoint: 'session/follow',
+      payload: {
+        args: {
+          request: {
+            address: { kind: 'session', sessionId },
+            activate: true,
+            assistantStream: true,
+            maxMessages: 50,
+            turnWindow: { minMessages: 50, minTurns: 2 }
+          }
+        }
+      }
+    }));
+  }, { once: true });
+  socket.addEventListener('message', event => {
+    try {
+      const message = JSON.parse(event.data);
+      if (message?.streamId !== streamId) return;
+      if (message.type === 'item') handleFrame(message.value);
+      else if (message.type === 'error') fail(new Error(message.error?.code || 'session-follow-failed'));
+      else if (message.type === 'end') fail(new Error('session-follow-ended'));
+    } catch (error) { fail(error); }
+  });
+  socket.addEventListener('error', () => fail(new Error('session-follow-socket-error')));
+  socket.addEventListener('close', () => fail(new Error('session-follow-socket-closed')), { once: true });
+  activeSessionWatch = { socket, streamId };
+  return ready;
+}
+
 async function request(path, init) {
   if (!activeSession || activeSession.state !== 'open') throw new Error('tunnel-not-connected');
   if (typeof path !== 'string' || !path.startsWith('/api/') || path.startsWith('//')) throw new Error('invalid-dsh-api-path');
@@ -133,6 +218,7 @@ function openWebSocket(path) {
 }
 
 function disconnect() {
+  stopSessionWatch();
   activeSession?.close();
   activeSession = null;
   publish({ state: 'disconnected', error: '' });
@@ -146,6 +232,8 @@ window.QingyunDSH = {
   createSession,
   sendPrompt,
   cancelSession,
+  watchSession,
+  stopSessionWatch,
   openWebSocket,
   disconnect,
   getStatus: () => ({ ...status }),
