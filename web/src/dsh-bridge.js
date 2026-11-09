@@ -120,7 +120,7 @@ async function cancelSession(sessionId, signal) {
   return callRemote('session/cancel', { request: { sessionId } }, signal);
 }
 
-function assistantTextFromEvent(event) {
+function messageTextFromEvent(event) {
   const message = event?.data?.message;
   if (!message) return '';
   if (typeof message.text === 'string') return message.text;
@@ -163,13 +163,19 @@ function watchSession(sessionId, onAssistantMessage) {
   const publishAssistant = event => {
     if (event?.type !== 'assistant/message' || typeof event.seq !== 'number' || event.seq <= lastSeq) return;
     lastSeq = event.seq;
-    const text = assistantTextFromEvent(event);
-    if (text) onAssistantMessage(text, event);
+    const text = messageTextFromEvent(event);
+    if (text) onAssistantMessage('assistant', text, event);
   };
   const handleFrame = frame => {
     if (!frame || typeof frame !== 'object') return;
     if (frame.type === 'snapshot') {
-      for (const record of frame.records || []) if (record?.type === 'event') publishAssistant(record.event);
+      for (const record of frame.records || []) {
+        if (record?.type !== 'event') continue;
+        if (record.event?.type === 'user/message') {
+          const text = messageTextFromEvent(record.event);
+          if (text) onAssistantMessage('user', text, record.event);
+        } else publishAssistant(record.event);
+      }
       if (!settled) { settled = true; resolveReady(true); }
       return;
     }
