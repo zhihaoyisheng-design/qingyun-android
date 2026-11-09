@@ -18,7 +18,8 @@
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
-function connectDSH(){if(window.QingyunNative&&QingyunNative.showConnectionGuide)QingyunNative.showConnectionGuide();else alert('请在 Android 青云客户端中使用连接设置。')}
+function connectDSH(){if(window.QingyunNative&&QingyunNative.startPairingScan)QingyunNative.startPairingScan();else if(window.QingyunNative&&QingyunNative.showConnectionGuide)QingyunNative.showConnectionGuide();else alert('请在 Android 青云客户端中使用连接设置。')}
+window.onQingyunPairingScanResult=function(ok){if(!ok||!window.QingyunNative)return;const offer=QingyunNative.consumePendingPairingOffer();if(!offer)return;window.__qingyunPendingPairingOffer=offer;const m=document.createElement('div');m.className='msg';m.textContent='已接收 DSH 配对信息。二维码内容仅暂存在本次运行内存中；加密握手和会话连接仍在开发，当前尚未连接。';document.getElementById('messages')?.appendChild(m);};
 function sendMsg(){const i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;const m=document.createElement('div');m.className='msg user';m.textContent=v;document.getElementById('messages').appendChild(m);i.value='';const r=document.createElement('div');r.className='msg';r.textContent='尚未连接 DSH，消息暂未发送。请先点击“连接 DSH”完成桌面端配对。';document.getElementById('messages').appendChild(r);if(window.QingyunNative&&QingyunNative.notify)QingyunNative.notify('尚未连接 DSH，消息没有发送。')}
 document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
 </script></body></html>
