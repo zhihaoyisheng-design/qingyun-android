@@ -1,27 +1,29 @@
 # 青云 QINGYUN Android（开发版 0.2.0）
 
-青云 Android 工程：保留现有青绿色 WebView 界面，逐步接入 DSH Mobile 的配对与加密会话能力。
+青云 Android 工程：保留原有青绿色 WebView 界面，逐步接入 DSH Mobile 配对、加密隧道和 AI 会话。
 
 ## 当前已实现
 - 原有首页、书架、总结、思想伙伴、知识库页面保留
-- Android 原生 QR 扫码入口（ZXing）
-- 支持接收 `dsh-mobile://pair#offer=...` 配对深链
-- 只接受 DSH Mobile 配对格式；配对内容只暂存在运行内存中，消费后清空，不写入日志或本地存储
-- 未完成握手前明确显示“尚未连接”，不会伪造 AI 回复
-- GitHub Actions 自动构建 Debug APK（开发分支也会触发）
+- Android 原生 QR 扫码与 `dsh-mobile://pair#offer=...` 深链接收
+- 复用上游 `@dsh-mobile/e2e-tunnel@0.1.6` 建立 NaCl 认证的加密 Tunnel / WebRTC Direct 连接
+- 首次配对签发的 Device Token 使用 Android Keystore AES-GCM 加密后保存
+- 配对 offer 只在运行内存中暂存并一次性消费，不写入日志或本地存储
+- GitHub Actions 自动构建 Debug APK，并在构建前打包上游 Tunnel JS 客户端
 
 ## 尚未完成
-- `@dsh-mobile/e2e-tunnel` 浏览器端加密握手与 Host 认证
-- 设备 Token 的 Android Keystore 加密存储与撤销/续接
-- DSH Host API 会话、消息流与真实 AI 回复
+- DSH Host 会话列表、聊天消息发送/接收与流式响应
+- 多 Host 设备档案、撤销状态同步和完整断线恢复
 - 书籍导入、阅读进度持久化、总结与知识库数据层
 
-上游配对插件当前读取到的版本为 0.1.22，声明 Tunnel peer `@dsh-mobile/e2e-tunnel >=0.1.6`。上游 README 与较新包清单存在版本说明滞后，故青云不照搬旧安装指令，也不把扫码成功当作连接成功。未知 Harness 版本需要实际握手验证。
+扫码并通过加密握手代表青云已建立 DSH 传输通道，不代表 AI 聊天接口已经完成。当前聊天输入仍会明确提示“消息未发送”，不会伪造回复。
+
+## 上游兼容基线
+当前读取到的 `@dsh-mobile/pairing` 为 0.1.22，要求 `@dsh-mobile/e2e-tunnel >=0.1.6`。青云使用 Tunnel 0.1.6 的公开客户端 API。上游 README 仍有旧版 Harness 兼容范围说明，因此未知 DSH Runtime 版本必须以实际扫码握手和 Host API 验证为准，不能宣称所有最新版均已验证。
 
 ## 安全说明
-请勿把配对二维码、设备 Token、密钥或 DSH 模型凭据发到聊天中。青云不会要求把模型 API Key 写进 APK。
+请勿把配对二维码、Device Token、密钥或 DSH 模型凭据发到聊天中。Device Token 只通过 Android Keystore 加密存储；模型 API Key 不写入 APK。
 
 ## 自动编译 APK
 推送到 `main`、`master` 或 `feature/dsh-mobile-integration` 会触发 GitHub Actions。成功后在仓库 Actions 对应运行记录的 Artifacts 下载 `qingyun-debug-apk`，解压得到 `app-debug.apk`。
 
-当前产物是未签名 Debug 测试包，不是正式发布包。扫码入口已实现，但 DSH 加密握手和 AI 会话仍在开发。
+当前产物是未签名 Debug 测试包，不是正式发布包。
