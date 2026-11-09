@@ -1,0 +1,12 @@
+{
+  "name": "qingyun-dsh-tunnel-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@dsh-mobile/e2e-tunnel": "github:NOirBRight/dsh-e2e-tunnel#v0.1.6",
+    "esbuild": "0.25.12"
+  }
+}
