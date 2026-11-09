@@ -17,9 +17,11 @@ public class MainActivity extends Activity {
     private WebView webView;
     private volatile String pendingPairingOffer;
     private boolean pageReady;
+    private SecureTokenStore tokenStore;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        tokenStore = new SecureTokenStore(this);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(243,242,237));
         getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         webView = new WebView(this);
@@ -104,6 +106,18 @@ public class MainActivity extends Activity {
                 .setBeepEnabled(false)
                 .setOrientationLocked(false)
                 .initiateScan());
+        }
+
+        @JavascriptInterface public String loadDeviceToken() {
+            return tokenStore == null ? "" : tokenStore.load();
+        }
+
+        @JavascriptInterface public boolean saveDeviceToken(String token) {
+            return tokenStore != null && tokenStore.save(token);
+        }
+
+        @JavascriptInterface public void clearDeviceToken() {
+            if (tokenStore != null) tokenStore.clear();
         }
 
         /** The offer is consumed once and is never written to logs or persistent storage. */
