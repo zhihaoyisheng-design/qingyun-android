@@ -1,0 +1,28 @@
+name: Build Qingyun iPad IPA (unsigned)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/build-ios-ipa.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned iPad app
+        run: |
+          set -e
+          xcodebuild -project ios/Qingyun.xcodeproj -scheme Qingyun -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Qingyun.app Payload/
+          cd Payload/..
+          zip -r Qingyun-iPad-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Qingyun-iPad-unsigned-ipa
+          path: Qingyun-iPad-unsigned.ipa
+          retention-days: 14
