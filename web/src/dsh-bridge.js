@@ -160,26 +160,25 @@ function watchSession(sessionId, onAssistantMessage) {
       try { socket.close(1000, 'session stream ended'); } catch {}
     }
   };
-  const publishAssistant = event => {
-    if (event?.type !== 'assistant/message' || typeof event.seq !== 'number' || event.seq <= lastSeq) return;
+  const publishSessionEvent = event => {
+    if (!event || typeof event.seq !== 'number' || event.seq <= lastSeq) return;
     lastSeq = event.seq;
+    const role = event.type === 'user/message' ? 'user'
+      : event.type === 'assistant/message' ? 'assistant' : null;
+    if (!role) return;
     const text = messageTextFromEvent(event);
-    if (text) onAssistantMessage('assistant', text, event);
+    if (text) onAssistantMessage(role, text, event);
   };
   const handleFrame = frame => {
     if (!frame || typeof frame !== 'object') return;
     if (frame.type === 'snapshot') {
       for (const record of frame.records || []) {
-        if (record?.type !== 'event') continue;
-        if (record.event?.type === 'user/message') {
-          const text = messageTextFromEvent(record.event);
-          if (text) onAssistantMessage('user', text, record.event);
-        } else publishAssistant(record.event);
+        if (record?.type === 'event') publishSessionEvent(record.event);
       }
       if (!settled) { settled = true; resolveReady(true); }
       return;
     }
-    if (frame.type === 'event') publishAssistant(frame.event);
+    if (frame.type === 'event') publishSessionEvent(frame.event);
   };
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({
