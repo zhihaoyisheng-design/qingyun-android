@@ -1,0 +1,18 @@
+{
+  "name": "青云 QINGYUN",
+  "short_name": "青云",
+  "description": "你的私人知识库，也是你的思想伙伴。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F2ED",
+  "theme_color": "#356B58",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
