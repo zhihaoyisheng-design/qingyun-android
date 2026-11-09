@@ -1,0 +1,43 @@
+# 青云 × DSH Mobile 集成实施基线
+
+> 状态：设计与协议核对阶段。本文不代表连接功能已经实现。
+
+## 目标
+
+保留青云现有 HTML 页面和 Android WebView 外壳，将 DSH 作为 AI Runtime。青云不复制 DSH Mobile 的整套 UI，而复用其配对、设备认证与加密传输协议，并由青云自己的界面承载阅读、讨论和知识沉淀。
+
+## 当前核对到的上游基线
+
+- Host 插件仓库：`NOirBRight/dsh-mobile-pairing`
+- 当前读取到的 Host 插件版本：`@dsh-mobile/pairing 0.1.22`
+- 当前插件声明的必需 Tunnel peer：`@dsh-mobile/e2e-tunnel >=0.1.6`
+- 插件声明的 DSH Host peer 范围从 `0.1.7-alpha.2` 起，不设固定上限；明确列入兼容性验证清单的版本为 `0.1.7-alpha.2` 与 `0.1.7-rc.1`。未知运行时走 best-effort mount 路径，不能据此保证兼容。
+- 配对流程使用五分钟、一次性的 v4 offer；Android QR 深链为 `dsh-mobile://pair`。
+- Host Gateway 只监听 loopback；手机通过 QR 中的 Public Endpoint 建立连接。Automatic 模式优先加密 Tunnel，同网 Direct 仅为短时间优化。
+- 首配签发的设备凭据持续有效，直至 Host 端撤销。
+
+上游来源：
+- https://github.com/NOirBRight/dsh-mobile-pairing
+- https://github.com/NOirBRight/dsh-mobile
+- https://github.com/NOirBRight/dsh-e2e-tunnel
+
+## 兼容策略
+
+1. 不把某个桌面壳版本号等同于 Harness 内核版本。
+2. 不把旧 README 的版本区间硬编码进 APK。
+3. 以 Host 插件声明的 peer 范围和实际上游 Client/Tunnel API 为准；对未知内核版本采用能力探测和明确错误提示，不伪造“已连接”。
+4. 不要求用户把二维码、设备 Token、密钥或模型 API Key 发给开发者。
+5. 不在 APK 内保存模型供应商密钥；优先通过已配对的 DSH Host 处理模型请求。
+
+## 实施顺序
+
+1. 复核上游 Android Client、配对深链、Tunnel Client 的公开导出 API 与许可证。
+2. 在 Android 侧建立扫码入口、配对状态机和安全凭据存储；复用协议实现，不自创握手。
+3. 建立青云 JavaScript Bridge 与原生连接层，提供连接状态、断线重连、会话读写接口。
+4. 接入真实 DSH 会话消息流；未连通时明确显示发送失败，不插入假回复。
+5. 为书籍导入、阅读讨论、总结、观点确认和知识库持久化建立数据层。
+6. 运行自动化测试与 GitHub Actions APK 构建；通过实际设备配对验证后才标记可用。
+
+## 当前限制
+
+青云当前版本仍是 WebView 演示界面。现有书架、统计、总结和知识图谱数据是演示数据；当前聊天尚未连接 DSH。没有经过真实 Android 设备扫码与消息往返验证前，不发布“已完成 DSH 接入”的结论。
