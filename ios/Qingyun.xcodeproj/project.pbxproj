@@ -1,0 +1,31 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A10000000000000000000001 /* QingyunApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QingyunApp.swift; sourceTree = "<group>"; };
+  A10000000000000000000002 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
+  A10000000000000000000003 /* Qingyun.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Qingyun.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  A10000000000000000000004 /* Resources */ = {isa = PBXGroup; path = Resources; sourceTree = "<group>"; };
+  A10000000000000000000005 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000003,); name = Products; sourceTree = "<group>"; };
+  A10000000000000000000006 /* Sources */ = {isa = PBXGroup; children = (A10000000000000000000001,); name = Sources; sourceTree = "<group>"; };
+  A10000000000000000000007 /* Qingyun */ = {isa = PBXGroup; children = (A10000000000000000000006, A10000000000000000000004,); path = Qingyun; sourceTree = "<group>"; };
+  A10000000000000000000008 /* Project */ = {isa = PBXGroup; children = (A10000000000000000000007, A10000000000000000000005,); sourceTree = "<group>"; };
+  A10000000000000000000009 /* Sources Build Phase */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000010,); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000010 /* QingyunApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001; };
+  A10000000000000000000011 /* Resources Build Phase */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000012,); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000012 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002; };
+  A10000000000000000000013 /* Frameworks Build Phase */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  A10000000000000000000014 /* Main Group */ = {isa = PBXGroup; children = (A10000000000000000000008,); sourceTree = "<group>"; };
+  A10000000000000000000015 /* Qingyun target */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000016; buildPhases = (A10000000000000000000009, A10000000000000000000013, A10000000000000000000011,); buildRules = (); dependencies = (); name = Qingyun; productName = Qingyun; productReference = A10000000000000000000003; productType = "com.apple.product-type.application"; };
+  A10000000000000000000017 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600;}; buildConfigurationList = A10000000000000000000018; compatibilityVersion = "Xcode 14.0"; developmentRegion = zh_CN; hasScannedForEncodings = 0; knownRegions = (en, zh_CN, Base); mainGroup = A10000000000000000000014; productRefGroup = A10000000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000015,); };
+  A10000000000000000000019 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; PRODUCT_BUNDLE_IDENTIFIER = com.qingyun.app; PRODUCT_NAME = Qingyun; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "2"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "青云"; INFOPLIST_KEY_UILaunchScreen_Generation = YES;}; name = Debug; };
+  A10000000000000000000020 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; PRODUCT_BUNDLE_IDENTIFIER = com.qingyun.app; PRODUCT_NAME = Qingyun; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "2"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "青云"; INFOPLIST_KEY_UILaunchScreen_Generation = YES;}; name = Release; };
+  A10000000000000000000021 /* Project Debug */ = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos;}; name = Debug; };
+  A10000000000000000000022 /* Project Release */ = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos;}; name = Release; };
+  A10000000000000000000016 /* Target Configuration List */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000019, A10000000000000000000020,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  A10000000000000000000018 /* Project Configuration List */ = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000021, A10000000000000000000022,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ };
+ rootObject = A10000000000000000000017;
+}
