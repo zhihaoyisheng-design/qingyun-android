@@ -47,7 +47,8 @@ DSH 的 Host API 不应靠猜测路径或自行拼接内部 RPC。当前 Connect
 - [x] 接入 `@dsh-mobile/e2e-tunnel@0.1.6` 客户端代码，调用其 NaCl 握手、Tunnel/Direct 连接与连接状态回调（待 CI 与真机验证）。
 - [x] 实现 Android Keystore AES-GCM 加密存储 Host 签发的 Device Token（待真机验证）。
 - [x] 按官方 Connection RPC 信封实现 `session/create` 与 `session/prompt` 一元调用，并在青云聊天输入中提交真实 Prompt（待 CI/真机验证）。
-- [ ] 接入官方 Session Controller Client、历史分页与 `session.follow` 实时事件流，展示 AI 回复并支持断线续接。
+- [x] 按官方 Remote mux 帧协议订阅 `session/follow`，读取 opening snapshot 与后续 durable Assistant message 事件，并在青云界面显示真实回复（待 CI/真机验证）。
+- [ ] 完成会话列表、历史分页、断线后的 cursor repair/重连续接，以及逐 token 流式呈现。
 
 ## 实施顺序
 
