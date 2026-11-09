@@ -58,6 +58,67 @@ async function connectFromOffer(offerUrl) {
   }
 }
 
+
+function makeRequestId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (!globalThis.crypto?.getRandomValues) throw new Error('secure-random-unavailable');
+  globalThis.crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
+async function callRemote(method, args, signal) {
+  if (!activeSession || activeSession.state !== 'open') throw new Error('tunnel-not-connected');
+  if (typeof method !== 'string' || !/^[a-zA-Z0-9_$.-]+(?:\/[a-zA-Z0-9_$.-]+)?$/.test(method)) {
+    throw new Error('invalid-dsh-remote-method');
+  }
+  const rpcId = makeRequestId();
+  const response = await activeSession.fetch('/api/' + method, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      type: 'client-request',
+      rpcId,
+      method,
+      payload: args
+    }),
+    ...(signal ? { signal } : {})
+  });
+  if (!response.ok) throw new Error('dsh-http-' + response.status);
+  const envelope = await response.json();
+  if (!envelope || envelope.type !== 'server-response' || envelope.rpcId !== rpcId || !envelope.result) {
+    throw new Error('invalid-dsh-rpc-response');
+  }
+  return envelope.result;
+}
+
+async function listSessions(signal) {
+  return callRemote('session/list', { request: {} }, signal);
+}
+async function createSession(options = {}, signal) {
+  return callRemote('session/create', { request: options }, signal);
+}
+async function sendPrompt(sessionId, text, signal) {
+  if (typeof sessionId !== 'string' || !sessionId || typeof text !== 'string' || !text.trim()) {
+    throw new Error('invalid-prompt');
+  }
+  return callRemote('session/prompt', {
+    request: {
+      requestId: makeRequestId(),
+      sessionId,
+      mode: 'queue',
+      content: [{ type: 'text', text }],
+      clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+    }
+  }, signal);
+}
+async function cancelSession(sessionId, signal) {
+  return callRemote('session/cancel', { request: { sessionId } }, signal);
+}
+
 async function request(path, init) {
   if (!activeSession || activeSession.state !== 'open') throw new Error('tunnel-not-connected');
   if (typeof path !== 'string' || !path.startsWith('/api/') || path.startsWith('//')) throw new Error('invalid-dsh-api-path');
@@ -80,6 +141,11 @@ function disconnect() {
 window.QingyunDSH = {
   connectFromOffer,
   request,
+  callRemote,
+  listSessions,
+  createSession,
+  sendPrompt,
+  cancelSession,
   openWebSocket,
   disconnect,
   getStatus: () => ({ ...status }),
