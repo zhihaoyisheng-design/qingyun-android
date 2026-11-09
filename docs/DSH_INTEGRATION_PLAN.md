@@ -29,6 +29,17 @@
 4. 不要求用户把二维码、设备 Token、密钥或模型 API Key 发给开发者。
 5. 不在 APK 内保存模型供应商密钥；优先通过已配对的 DSH Host 处理模型请求。
 
+## 当前开发进度（2026-11-10）
+
+- [x] Android 原生扫码入口：使用 ZXing 扫描 DSH 配对 QR。
+- [x] 接收 `dsh-mobile://pair#offer=...` 深链。
+- [x] 校验 scheme、host 和 offer 字段；二维码内容只在内存中暂存，并通过一次性 Bridge 取出。
+- [x] 扫码成功与连接成功分开提示；尚未完成握手时不会显示已连接。
+- [x] 增加 Android Debug APK 的 GitHub Actions 构建流程。
+- [ ] 集成 `@dsh-mobile/e2e-tunnel@0.1.6`，实现 NaCl 握手、Tunnel/Direct 连接与连接状态回调。
+- [ ] 将 Host 签发的 Device Token 通过 Android Keystore 加密持久化。
+- [ ] 探测 DSH Host API 并接入会话与消息流。
+
 ## 实施顺序
 
 1. 复核上游 Android Client、配对深链、Tunnel Client 的公开导出 API 与许可证。
