@@ -1,6 +1,6 @@
 # 青云 × DSH Mobile 集成实施基线
 
-> 状态：设计与协议核对阶段。本文不代表连接功能已经实现。
+> 状态：基础配对、加密隧道与 Session 聊天代码已提交；自动构建通过。真机端到端验收尚未完成。
 
 ## 目标
 
@@ -47,7 +47,9 @@ DSH 的 Host API 不应靠猜测路径或自行拼接内部 RPC。当前 Connect
 - [x] 接入 `@dsh-mobile/e2e-tunnel@0.1.6` 客户端代码，调用其 NaCl 握手、Tunnel/Direct 连接与连接状态回调（待 CI 与真机验证）。
 - [x] 实现 Android Keystore AES-GCM 加密存储 Host 签发的 Device Token（待真机验证）。
 - [x] 按官方 Connection RPC 信封实现 `session/create` 与 `session/prompt` 一元调用，并在青云聊天输入中提交真实 Prompt（待 CI/真机验证）。
-- [x] 按官方 Remote mux 帧协议订阅 `session/follow`，读取 opening snapshot 与后续 durable Assistant message 事件，并在青云界面显示真实回复（待 CI/真机验证）。
+- [x] 按官方 Remote mux 帧协议订阅 `session/follow`，读取 opening snapshot 与后续用户/Assistant 消息事件，并在青云界面显示（待真机验证）。
+- [x] 复用单一 Session follow 订阅，避免每次发送消息都重新追加整段历史；按事件序号去重，并处理实时用户消息。
+- [ ] 最新会话事件去重修复需重新通过 CI，并在真机验证消息往返。
 - [ ] 完成会话列表、历史分页、断线后的 cursor repair/重连续接，以及逐 token 流式呈现。
 
 ## 实施顺序
@@ -61,4 +63,4 @@ DSH 的 Host API 不应靠猜测路径或自行拼接内部 RPC。当前 Connect
 
 ## 当前限制
 
-青云当前版本仍是 WebView 演示界面。现有书架、统计、总结和知识图谱数据是演示数据；当前聊天尚未连接 DSH。没有经过真实 Android 设备扫码与消息往返验证前，不发布“已完成 DSH 接入”的结论。
+青云保留原有 WebView 页面。现有书架、统计、总结和知识图谱数据仍是演示数据；聊天通信代码已接入 DSH Session API，但尚未在真实 Android 设备上完成扫码、握手与消息往返验收，因此暂不发布“端到端已验证”的结论。
