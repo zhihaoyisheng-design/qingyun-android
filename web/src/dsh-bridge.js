@@ -19,6 +19,7 @@ async function connectFromOffer(offerUrl) {
   isConnecting = true;
   activeSession?.close();
   activeSession = null;
+  let pendingSession = null;
   publish({ state: 'connecting', error: '', hostName: '' });
 
   try {
@@ -40,11 +41,14 @@ async function connectFromOffer(offerUrl) {
       }
     });
 
+    pendingSession = client;
     await client.probe(8000);
     activeSession = client;
+    pendingSession = null;
     publish({ state: 'connected', error: '' });
     return true;
   } catch (error) {
+    pendingSession?.close();
     const code = typeof error?.code === 'string' ? error.code : 'connection-failed';
     if (code === 'bad-code') window.QingyunNative?.clearDeviceToken?.();
     publish({ state: 'error', error: code });
