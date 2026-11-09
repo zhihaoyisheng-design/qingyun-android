@@ -154,7 +154,11 @@ function watchSession(sessionId, onAssistantMessage) {
   const ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
   const fail = error => {
     if (!settled) { settled = true; rejectReady(error); }
-    if (activeSessionWatch?.streamId === streamId) publish({ state: 'connected', error: '' });
+    if (activeSessionWatch?.streamId === streamId) {
+      activeSessionWatch = null;
+      publish({ state: 'connected', error: '' });
+      try { socket.close(1000, 'session stream ended'); } catch {}
+    }
   };
   const publishAssistant = event => {
     if (event?.type !== 'assistant/message' || typeof event.seq !== 'number' || event.seq <= lastSeq) return;
