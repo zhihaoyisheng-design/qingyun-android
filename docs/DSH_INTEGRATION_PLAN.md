@@ -29,6 +29,14 @@
 4. 不要求用户把二维码、设备 Token、密钥或模型 API Key 发给开发者。
 5. 不在 APK 内保存模型供应商密钥；优先通过已配对的 DSH Host 处理模型请求。
 
+## 会话 API 接入边界
+
+DSH 的 Host API 不应靠猜测路径或自行拼接内部 RPC。当前 Connection 文档定义了 HTTP POST unary RPC、`/api/remote.mux` 多路复用 WebSocket，以及 `/api/events.mux`、`/api/events.host` 两条下行事件流。青云下一阶段应在已建立的 TunnelClient 之上实现受限的 Fetch/WebSocket carrier adapter，再使用 DSH 官方 Client Connection / API Remote 契约；不要直接假定旧版 `host.describe` 或 `session.create` 路由仍适用。
+
+参考：
+- https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/connection
+- https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/api-gateway.md
+
 ## 当前开发进度（2026-11-10）
 
 - [x] Android 原生扫码入口：使用 ZXing 扫描 DSH 配对 QR。
